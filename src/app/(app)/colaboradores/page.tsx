@@ -14,6 +14,7 @@ import { FiltrosAuto } from '@/components/FiltrosAuto';
 import { SituacaoColaborador } from '@/components/SituacaoColaborador';
 import { ImportarColaboradores } from '@/components/ImportarColaboradores';
 import type { Colaborador } from '@/lib/domain/escalas/tipos';
+import { gestoresPossiveis, rotuloDeGestor } from '@/lib/gestores';
 
 const SITUACAO = {
   ativo: { label: 'Ativo', cor: 'var(--green)', bg: 'var(--green-bg)' },
@@ -344,7 +345,11 @@ function Formulario({
           <span className="esc-rotulo">Gestor</span>
           <select name="gestorId" defaultValue={c?.gestorId ?? ''} className="esc-input">
             <option value="">Herdar da equipe</option>
-            {perfis.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+            {/* Só quem tem o papel de gestor — mais quem já está atribuído e
+                desde então perdeu o papel. Ver `lib/gestores.ts`. */}
+            {gestoresPossiveis(perfis, c?.gestorId ?? null).map(p => (
+              <option key={p.id} value={p.id}>{p.nome}{rotuloDeGestor(p.papel)}</option>
+            ))}
           </select>
         </label>
 

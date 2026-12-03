@@ -9,6 +9,7 @@ import { DIAS_ABREV } from '@/lib/domain/escalas/datas';
 import { TURNOS, turnoValido } from '@/lib/domain/escalas/constantes';
 import { voltar, voltarComErro } from '@/lib/volta';
 import { mensagemErroBanco } from '@/lib/erros-banco';
+import { erroDoGestor } from '@/lib/gestores';
 
 const COLABS = '/colaboradores';
 const PARAMS = '/parametros';
@@ -42,9 +43,16 @@ export async function salvarColaborador(formData: FormData) {
   const id = Number(formData.get('id') ?? 0);
   const supabase = await createClient();
 
+  // O gestor já gravado nesta ficha, para a validação deixá-lo passar mesmo
+  // que ele tenha perdido o papel desde então. Sem isto, editar o horário de
+  // alguém seria recusado por causa de um rebaixamento antigo do gestor dele.
+  const gestorAtual = id
+    ? (await supabase.from('colaboradores').select('gestor_id').eq('id', id).maybeSingle()).data?.gestor_id ?? null
+    : null;
+
   // A leitura e a validação vivem em `montarColaborador` porque o formulário de
   // Usuários também cria colaborador — ver o comentário lá.
-  const lido = await montarColaborador(supabase, sessao.conta.id, formData, { id });
+  const lido = await montarColaborador(supabase, sessao.conta.id, formData, { id, gestorAtual });
   if (!lido.ok) return voltarComErro(COLABS, formData, lido.erro);
   const { registro, rotuloMotivo } = lido;
 
@@ -278,13 +286,24 @@ export async function salvarEquipe(formData: FormData) {
   if (!nome) voltarComErro(PARAMS, formData, 'Informe o nome da equipe.');
 
   const supabase = await createClient();
+
+  // O gestor escolhido tem de ter o papel de gestor. A lista da tela já só
+  // mostra esses — isto é para o formulário adulterado, e para o caso em que
+  // alguém foi rebaixado entre abrir a tela e salvar.
+  const gestorId = texto(formData, 'gestorId') || null;
+  const atual = id
+    ? (await supabase.from('equipes').select('gestor_id').eq('id', id).maybeSingle()).data?.gestor_id ?? null
+    : null;
+  const problema = await erroDoGestor(supabase, gestorId, atual);
+  if (problema) voltarComErro(PARAMS, formData, problema);
+
   // Sem `codigo`: no insert quem preenche é o trigger da 0018, a partir do id;
   // no update, omitir a coluna preserva o valor que já está gravado.
   const registro = {
     conta_id: sessao.conta.id,
     nome,
     turno,
-    gestor_id: texto(formData, 'gestorId') || null,
+    gestor_id: gestorId,
     na_escala: marcado(formData, 'naEscala'),
   };
   const { error } = id

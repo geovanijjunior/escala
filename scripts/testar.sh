@@ -104,6 +104,7 @@ if [ "$alvo" = navegador ]; then
     roteiro 'Convite em lote'   convite-em-lote.mjs
     roteiro 'Entrada no mês'    inclusao-no-meio-do-mes.mjs
     roteiro 'Confirmação'       confirmacao-na-tela.mjs
+    roteiro 'Lista de gestor'   lista-de-gestor.mjs
     executa 'Ações de escrita' node scripts/manual/acoes.mjs
   else
     printf '\n\033[31m── Navegador: sem dev server em %s. Suba-o contra o shim antes.\033[0m\n' "$base"

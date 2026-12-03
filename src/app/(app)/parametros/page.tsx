@@ -6,6 +6,7 @@ import { getConfig, listarCargos, listarEquipes, listarFeriados, listarLogs, lis
 import { DIAS_ABREV, dowDeIso, formatarCompetencia, formatarData } from '@/lib/domain/escalas/datas';
 import { REGRAS_MOTOR, TURNOS, TURNOS_EM_ORDEM } from '@/lib/domain/escalas/constantes';
 import { comFiltros, texto, type Busca } from '@/lib/pagina';
+import { gestoresPossiveis, rotuloDeGestor } from '@/lib/gestores';
 import {
   removerCapacidade, removerCotaEquipe, removerEquipe, removerFeriado, removerPosto,
   removerCargo, removerUnidade, salvarCapacidade, salvarCargo,
@@ -640,7 +641,21 @@ export default async function ParametrosPage({ searchParams }: { searchParams: P
               <span className="esc-rotulo">Gestor</span>
               <select name="gestorId" defaultValue={editandoEquipe?.gestorId ?? ''} className="esc-input w-52">
                 <option value="">Sem gestor</option>
-                {perfis.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                {/* Só quem tem o papel de gestor. A lista mostrava TODO MUNDO
+                    da área — colaboradores inclusive —, e escolher ali um
+                    colaborador não dava erro: a equipe ficava com um gestor
+                    que não enxerga a tela de aprovação, e as solicitações
+                    dela paravam numa fila sem dono.
+
+                    Quem já está atribuído continua na lista mesmo depois de
+                    perder o papel, marcado. Sem essa exceção, abrir a equipe
+                    para mudar o turno faria o <select> cair na primeira opção
+                    e o gestor seria trocado sem ninguém pedir. */}
+                {gestoresPossiveis(perfis, editandoEquipe?.gestorId ?? null).map(p => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}{rotuloDeGestor(p.papel)}
+                  </option>
+                ))}
               </select>
             </label>
             {/* Marcado por padrão: a equipe nasce escalada, que é o caso comum.
@@ -919,3 +934,4 @@ export default async function ParametrosPage({ searchParams }: { searchParams: P
     </>
   );
 }
+

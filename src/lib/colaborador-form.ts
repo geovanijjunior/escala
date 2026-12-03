@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { MOTIVOS_INATIVACAO, turnoValido } from '@/lib/domain/escalas/constantes';
 import { horaNormalizada } from '@/lib/domain/escalas/datas';
 import { cpfValido, soDigitos, telefoneValido } from '@/lib/documentos';
+import { erroDoGestor } from '@/lib/gestores';
 
 /**
  * Leitura e validação dos campos de colaborador vindos de um formulário.
@@ -67,7 +68,11 @@ export async function montarColaborador(
   supabase: SupabaseClient,
   contaId: string,
   formData: FormData,
-  opcoes: { id?: number; perfilId?: string | null; nome?: string; email?: string } = {},
+  opcoes: {
+    id?: number; perfilId?: string | null; nome?: string; email?: string;
+    /** O gestor já gravado nesta ficha — passa mesmo que tenha perdido o papel. */
+    gestorAtual?: string | null;
+  } = {},
 ): Promise<ResultadoColaborador> {
   const id = opcoes.id ?? 0;
   // No cadastro unificado o nome e o e-mail são os do usuário, e não campos
@@ -164,6 +169,15 @@ export async function montarColaborador(
     .from('equipes').select('turno, gestor_id').eq('id', equipeId).single();
   if (!equipe) return { ok: false, erro: 'Equipe não encontrada.' };
 
+  // O gestor escolhido à mão tem de ter o papel de gestor. A lista da ficha já
+  // só oferece esses; isto cobre o formulário adulterado e o caso de alguém
+  // ter sido rebaixado entre abrir a tela e salvar. Vazio significa "herda da
+  // equipe", e o gestor da equipe já passou por esta mesma conferência quando
+  // a equipe foi salva.
+  const gestorEscolhido = texto(formData, 'gestorId') || null;
+  const problemaDoGestor = await erroDoGestor(supabase, gestorEscolhido, opcoes.gestorAtual ?? null);
+  if (problemaDoGestor) return { ok: false, erro: problemaDoGestor };
+
   // O ciclo do 12x36 NÃO é pedido aqui: quem decide é o plano do mês, que o
   // motor lê primeiro e cuja validação bloqueia a geração sem ele. Pedir nos
   // dois lugares criava um valor que ninguém consultava.
@@ -189,7 +203,7 @@ export async function montarColaborador(
       nascimento: nascimento || null,
       telefone,
       equipe_id: equipeId,
-      gestor_id: texto(formData, 'gestorId') || equipe.gestor_id,
+      gestor_id: gestorEscolhido ?? equipe.gestor_id,
       regime,
       turno,
       entrada,

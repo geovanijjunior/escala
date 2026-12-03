@@ -95,6 +95,7 @@ node scripts/manual/regime-e-turno.mjs   # regime na pessoa, turno de três valo
 node scripts/manual/convite-em-lote.mjs  # o login de quem entrou por planilha, com senha por pessoa
 node scripts/manual/inclusao-no-meio-do-mes.mjs # entrar e sair de uma escala já publicada
 node scripts/manual/confirmacao-na-tela.mjs # a confirmação flutuante de toda ação
+node scripts/manual/lista-de-gestor.mjs  # só gestores no seletor de gestor, e a trava no servidor
 node scripts/manual/acoes.mjs            # as ações de escrita, cada uma conferida no banco
 ```
 
