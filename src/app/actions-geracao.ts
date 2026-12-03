@@ -137,7 +137,10 @@ export async function gerarEscalaDoMes(formData: FormData) {
   );
 
   revalidatePath('/', 'layout');
-  redirect(`/gerar?competencia=${competencia}&passo=revisar`);
+  redirect(`/gerar?competencia=${competencia}&passo=revisar&ok=${encodeURIComponent(
+    `Escala de ${formatarCompetencia(competencia)} gerada — versão ${nova.versao}, `
+    + `${resultado.conflitos.length} conflito(s) e ${resultado.alertas.length} alerta(s).`,
+  )}`);
 }
 
 /** rascunho → publicada → encerrada. Só avança; não há caminho de volta. */
@@ -167,7 +170,11 @@ export async function mudarStatusEscala(formData: FormData) {
   );
 
   revalidatePath('/', 'layout');
-  redirect(`${volta}?competencia=${competencia}`);
+  redirect(`${volta}?competencia=${competencia}&ok=${encodeURIComponent(
+    destino === 'publicada'
+      ? `Escala de ${formatarCompetencia(competencia)} publicada — a equipe já a enxerga.`
+      : `${formatarCompetencia(competencia)} encerrado — o mês não aceita mais alterações.`,
+  )}`);
 }
 
 /** Trava/destrava a alocação de uma pessoa num dia, para sobreviver à regeração. */
@@ -192,10 +199,17 @@ export async function alternarTrava(formData: FormData) {
     .eq('data', data)
     .maybeSingle();
 
+  // Qual dos dois caminhos foi tomado, para a confirmação poder dizer o que
+  // aconteceu em vez de "alteração salva" — travar e destravar são ações
+  // opostas disparadas pelo MESMO botão, e confirmá-las igual deixa a pessoa
+  // sem saber em que estado o dia ficou.
+  let confirmacao: string;
+
   if (existente) {
     await supabase.from('pins').delete().eq('id', existente.id);
     await supabase.from('alocacoes').update({ travado: false }).eq('colaborador_id', colaboradorId).eq('data', data);
     await registrarLog(sessao, 'Trava removida', `Colaborador ${colaboradorId} em ${formatarData(data)}`);
+    confirmacao = `${formatarData(data)} destravado — o motor volta a decidir esse dia.`;
   } else {
     const modalidade = String(formData.get('modalidade') ?? '') as Modalidade;
     const unidadeIdBruto = String(formData.get('unidadeId') ?? '');
@@ -214,10 +228,11 @@ export async function alternarTrava(formData: FormData) {
     });
     await supabase.from('alocacoes').update({ travado: true }).eq('colaborador_id', colaboradorId).eq('data', data);
     await registrarLog(sessao, 'Alocação travada', `Colaborador ${colaboradorId} em ${formatarData(data)} · ${modalidade}`);
+    confirmacao = `${formatarData(data)} travado — a regeração não mexe mais nele.`;
   }
 
   revalidatePath('/', 'layout');
-  redirect(`${volta}?${new URLSearchParams({ competencia, dia: data })}`);
+  redirect(`${volta}?${new URLSearchParams({ competencia, dia: data, ok: confirmacao })}`);
 }
 
 /** Move manualmente uma pessoa de modalidade/unidade num dia — e já deixa travado. */
@@ -329,7 +344,11 @@ export async function reposicionarAlocacao(formData: FormData) {
   }
 
   revalidatePath('/', 'layout');
-  redirect(`${volta}?${new URLSearchParams({ competencia, dia: data })}`);
+  redirect(`${volta}?${new URLSearchParams({
+    competencia, dia: data,
+    ok: `${formatarData(data)} movido para ${await rotuloDoDestino(supabase, modalidade, unidadeId)}`
+      + `${geracao.status === 'publicada' ? ' — a equipe será avisada ao publicar as alterações.' : '.'}`,
+  })}`);
 }
 
 /**
@@ -430,7 +449,9 @@ export async function descartarAlteracoesPendentes(formData: FormData) {
     `${formatarCompetencia(competencia)} · ${count ?? 0} alteração(ões) não comunicada(s)`,
   );
   revalidatePath('/', 'layout');
-  redirect(`${volta}?competencia=${competencia}`);
+  redirect(`${volta}?competencia=${competencia}&ok=${encodeURIComponent(
+    `${count ?? 0} aviso(s) descartado(s). A escala continua como está — o que saiu foi a comunicação.`,
+  )}`);
 }
 
 export async function liberarTodasAsTravas(formData: FormData) {
@@ -451,5 +472,7 @@ export async function liberarTodasAsTravas(formData: FormData) {
 
   await registrarLog(sessao, 'Travas liberadas', `${formatarCompetencia(competencia)} · ${count ?? 0} trava(s)`);
   revalidatePath('/', 'layout');
-  redirect(`${volta}?competencia=${competencia}`);
+  redirect(`${volta}?competencia=${competencia}&ok=${encodeURIComponent(
+    `${count ?? 0} trava(s) liberada(s) em ${formatarCompetencia(competencia)}.`,
+  )}`);
 }

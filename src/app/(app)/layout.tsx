@@ -8,6 +8,7 @@ import { NavEscalas, FaixaSecoes, type GrupoNav } from '@/components/NavEscalas'
 import { Marca } from '@/components/Marca';
 import { TabBar } from '@/components/TabBar';
 import { PreservarRolagem } from '@/components/PreservarRolagem';
+import { Confirmacao } from '@/components/Confirmacao';
 import { ROTULO_PAPEL } from '@/lib/supabase/types';
 import { sair } from '@/app/actions-sessao';
 
@@ -157,6 +158,13 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
           árvore de cliente acima dele deixaria de ser pré-renderizada. */}
       <Suspense fallback={null}>
         <PreservarRolagem />
+      </Suspense>
+      {/* A confirmação de toda ação do sistema. Montada aqui, e não em cada
+          tela: são mais de cinquenta actions, e a que alguém esquecesse de
+          ligar seria justamente a que parece não ter funcionado. Também lê a
+          query string, daí a mesma fronteira de Suspense. */}
+      <Suspense fallback={null}>
+        <Confirmacao />
       </Suspense>
 
       <Suspense fallback={<div className="hidden lg:block w-[230px] shrink-0" style={{ background: 'var(--ink)' }} />}>

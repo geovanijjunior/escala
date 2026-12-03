@@ -330,3 +330,65 @@ main, main > *, .esc-card, .esc-card > * { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ── Confirmação flutuante ───────────────────────────────────────────
+   Canto inferior direito, e não topo: o topo da tela é onde moram o menu e o
+   título, e uma faixa ali empurra a página — a linha que a pessoa estava
+   lendo salta no momento exato em que ela procura a confirmação. No rodapé,
+   nada se move. */
+.esc-confirmacao {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 11px 12px 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--green);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(16, 32, 46, 0.16);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  animation: esc-confirmacao-entra 180ms ease-out;
+}
+
+/* Em telas estreitas ocupa a largura, encostada embaixo: um cartão de 420px
+   flutuando num celular tapa o conteúdo em vez de comentá-lo. */
+@media (max-width: 520px) {
+  .esc-confirmacao { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+
+.esc-confirmacao__marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.esc-confirmacao__texto { flex: 1; line-height: 1.35; }
+
+.esc-confirmacao__fechar {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.esc-confirmacao__fechar:hover { background: var(--bg); color: var(--text); }
+
+@keyframes esc-confirmacao-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}

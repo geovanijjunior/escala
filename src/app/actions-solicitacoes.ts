@@ -410,7 +410,9 @@ export async function decidirSolicitacao(formData: FormData) {
 
   await registrarLog(sessao, `Solicitação ${etapa.toLowerCase()}`, `#${id} · ${resumoEfeito || motivo}`);
   revalidatePath('/', 'layout');
-  voltar(volta, formData);
+  voltar(volta, formData, {
+    ok: `Solicitação #${id} ${etapa.toLowerCase()}${resumoEfeito ? ` — ${resumoEfeito}` : ''}.`,
+  });
 }
 
 /**

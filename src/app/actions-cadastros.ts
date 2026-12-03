@@ -179,7 +179,7 @@ export async function removerUnidade(formData: FormData) {
 
   await registrarLog(sessao, 'Unidade removida', unidade.nome);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { unidade: '' });
+  voltar(PARAMS, formData, { unidade: '', ok: `Unidade ${unidade.nome} removida.` });
 }
 
 /**
@@ -247,7 +247,7 @@ export async function salvarCapacidade(formData: FormData) {
     `${unidade.nome} · ${quando} · ${total} lugares, ${reservadas} reservadas`
   );
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { form: '' });
+  voltar(PARAMS, formData, { form: '', ok: `Capacidade de ${unidade.nome} ajustada.` });
 }
 
 /** Remove uma exceção de capacidade: o dia volta a valer a capacidade padrão da unidade. */
@@ -264,7 +264,7 @@ export async function removerCapacidade(formData: FormData) {
 
   await registrarLog(sessao, 'Exceção de capacidade removida', `#${id}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData);
+  voltar(PARAMS, formData, { ok: 'Exceção de capacidade removida.' });
 }
 
 export async function salvarEquipe(formData: FormData) {
@@ -298,7 +298,7 @@ export async function salvarEquipe(formData: FormData) {
     `${nome} · turno ${TURNOS[turno].label}${registro.na_escala ? '' : ' · fora da escala'}`,
   );
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { equipe: '' });
+  voltar(PARAMS, formData, { equipe: '', ok: `Equipe ${nome} ${id ? 'atualizada' : 'criada'}.` });
 }
 
 /* ============================================================
@@ -346,7 +346,7 @@ export async function salvarCargo(formData: FormData) {
 
   await registrarLog(sessao, id ? 'Cargo atualizado' : 'Cargo criado', nome);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { cargo: '' });
+  voltar(PARAMS, formData, { cargo: '', ok: `Cargo ${nome} ${id ? 'atualizado' : 'criado'}.` });
 }
 
 /**
@@ -386,7 +386,7 @@ export async function removerCargo(formData: FormData) {
 
   await registrarLog(sessao, 'Cargo removido', cargo.nome);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { cargo: '' });
+  voltar(PARAMS, formData, { cargo: '', ok: `Cargo ${cargo.nome} removido.` });
 }
 
 /**
@@ -445,7 +445,7 @@ export async function removerEquipe(formData: FormData) {
   // nos dois casos é configuração daquela equipe, não registro do que houve.
   await registrarLog(sessao, 'Equipe removida', equipe.nome);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { equipe: '' });
+  voltar(PARAMS, formData, { equipe: '', ok: `Equipe ${equipe.nome} removida.` });
 }
 
 /**
@@ -502,7 +502,7 @@ export async function salvarFeriado(formData: FormData) {
 
   await registrarLog(sessao, 'Feriado cadastrado', `${data} · ${nome}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { form: '' });
+  voltar(PARAMS, formData, { form: '', ok: `Feriado ${nome} cadastrado.` });
 }
 
 export async function removerFeriado(formData: FormData) {
@@ -513,7 +513,7 @@ export async function removerFeriado(formData: FormData) {
   await supabase.from('feriados').delete().eq('data', data);
   await registrarLog(sessao, 'Feriado removido', data);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData);
+  voltar(PARAMS, formData, { ok: 'Feriado removido.' });
 }
 
 export async function salvarParametros(formData: FormData) {
@@ -542,7 +542,7 @@ export async function salvarParametros(formData: FormData) {
 
   await registrarLog(sessao, 'Parâmetros do motor alterados', `Âncora ${cicloAncora} · tolerância ±${tolerancia} · cobertura mínima ${cobertura}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { form: '' });
+  voltar(PARAMS, formData, { form: '', ok: 'Parâmetros do motor salvos.' });
 }
 
 /* ============================================================
@@ -601,7 +601,7 @@ export async function salvarCotaEquipe(formData: FormData) {
   const quando = dows.length > 0 ? dows.map(d => DIAS_ABREV[d]).join(', ') : 'todos os dias';
   await registrarLog(sessao, 'Cota por equipe ajustada', `${equipe.nome} em ${unidade.nome} · ${quando} · mínimo ${minimo}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { form: '' });
+  voltar(PARAMS, formData, { form: '', ok: `Cota de ${equipe.nome} em ${unidade.nome} salva.` });
 }
 
 /** Remove a cota: a equipe volta a ser limitada só pela capacidade da unidade. */
@@ -618,7 +618,7 @@ export async function removerCotaEquipe(formData: FormData) {
 
   await registrarLog(sessao, 'Cota por equipe removida', `#${id}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData);
+  voltar(PARAMS, formData, { ok: 'Cota por equipe removida.' });
 }
 
 /* ============================================================
@@ -664,7 +664,7 @@ export async function salvarPosto(formData: FormData) {
 
   await registrarLog(sessao, id ? 'Posto atualizado' : 'Posto criado', `${nome} · ${vagas} vaga(s)`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData, { form: '' });
+  voltar(PARAMS, formData, { form: '', ok: `Posto ${nome} ${id ? 'atualizado' : 'criado'}.` });
 }
 
 export async function removerPosto(formData: FormData) {
@@ -680,5 +680,5 @@ export async function removerPosto(formData: FormData) {
 
   await registrarLog(sessao, 'Posto removido', `#${id}`);
   revalidatePath('/', 'layout');
-  voltar(PARAMS, formData);
+  voltar(PARAMS, formData, { ok: 'Posto removido.' });
 }

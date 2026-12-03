@@ -154,7 +154,7 @@ export async function renomearArea(formData: FormData) {
 
   await registrarNaArea(areaId, sessao.usuario, 'Área renomeada', nome);
   revalidatePath(VOLTA);
-  redirect(`${VOLTA}?ok=1`);
+  redirect(`${VOLTA}?ok=${encodeURIComponent(`Área renomeada para ${nome}.`)}`);
 }
 
 /**

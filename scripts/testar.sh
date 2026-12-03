@@ -38,6 +38,9 @@ quer autorizacao  && executa 'Autorização'  node supabase/tests/autorizacao.mj
 # PUBLICADA. A regra vive espalhada por três pontos de `actions-geracao.ts` e
 # nenhum deles a declara inteira.
 quer avisos       && executa 'Avisos'       node supabase/tests/avisos.mjs
+# Terceiro invariante do conjunto: toda action confirma o que fez. A que
+# alguém escrever amanhã sem confirmação grava direito e parece quebrada.
+quer confirmacao  && executa 'Confirmação' node supabase/tests/confirmacao.mjs
 quer build        && executa 'Build'        npm run --silent build
 
 if quer banco; then
@@ -100,6 +103,7 @@ if [ "$alvo" = navegador ]; then
     roteiro 'Regime e turno'    regime-e-turno.mjs
     roteiro 'Convite em lote'   convite-em-lote.mjs
     roteiro 'Entrada no mês'    inclusao-no-meio-do-mes.mjs
+    roteiro 'Confirmação'       confirmacao-na-tela.mjs
     executa 'Ações de escrita' node scripts/manual/acoes.mjs
   else
     printf '\n\033[31m── Navegador: sem dev server em %s. Suba-o contra o shim antes.\033[0m\n' "$base"

@@ -12,6 +12,7 @@ import { mensagemErroBanco } from '@/lib/erros-banco';
 import { montarColaborador } from '@/lib/colaborador-form';
 import { senhaTemporaria } from '@/lib/senha';
 import { voltar } from '@/lib/volta';
+import { ROTULO_PAPEL } from '@/lib/supabase/types';
 import type { PapelEscalas } from '@/lib/domain/escalas/tipos';
 
 const VOLTA = '/usuarios';
@@ -198,7 +199,7 @@ export async function mudarPapel(formData: FormData) {
 
   await registrarLog(sessao, 'Papel alterado', `${alvo?.nome ?? usuarioId} → ${papelBruto}`);
   revalidatePath(VOLTA);
-  voltar(VOLTA, formData);
+  voltar(VOLTA, formData, { ok: `${alvo?.nome ?? 'Usuário'} agora é ${ROTULO_PAPEL[papelBruto as PapelEscalas]}.` });
 }
 
 /**
@@ -236,5 +237,9 @@ export async function alternarBloqueio(formData: FormData) {
 
   await registrarLog(sessao, bloqueado ? 'Acesso bloqueado' : 'Acesso liberado', alvo.nome);
   revalidatePath(VOLTA);
-  voltar(VOLTA, formData);
+  voltar(VOLTA, formData, {
+    ok: bloqueado
+      ? `Acesso de ${alvo.nome} bloqueado — as sessões abertas dele caíram.`
+      : `Acesso de ${alvo.nome} liberado.`,
+  });
 }

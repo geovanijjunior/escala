@@ -24,7 +24,7 @@ export async function marcarNotificacoesLidas(formData: FormData) {
     .eq('id', sessao.usuario.id);
 
   revalidatePath('/', 'layout');
-  voltar(String(formData.get('rota') || '/'), formData);
+  voltar(String(formData.get('rota') || '/'), formData, { ok: 'Notificações marcadas como lidas.' });
 }
 
 /**

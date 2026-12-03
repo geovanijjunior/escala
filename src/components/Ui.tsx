@@ -157,22 +157,36 @@ export function Vazio({ titulo, desc, acao }: { titulo: string; desc: string; ac
 }
 
 /** Faixa de erro/sucesso vinda da query string das Server Actions. */
-export function Aviso({ erro, ok }: { erro?: string; ok?: string }) {
-  if (!erro && !ok) return null;
-  const sucesso = !erro;
+/**
+ * A faixa de erro da tela.
+ *
+ * Só erro. O sucesso saiu daqui e virou `<Confirmacao>`, a notificação
+ * flutuante montada no layout — e a razão é que esta faixa fica no TOPO da
+ * página, enquanto as ações acontecem onde a pessoa está: no rodapé de um
+ * formulário, no meio de uma tabela longa. Salvar um feriado no fim de
+ * Parâmetros punha a confirmação centenas de pixels acima, fora da vista, e
+ * quem não vê confirmação conclui que não gravou.
+ *
+ * Erro continua aqui de propósito: ele precisa ser lido e resolvido, e não
+ * pode sumir sozinho em quatro segundos como a confirmação some.
+ *
+ * `ok` permanece na assinatura porque as páginas o passam, e tirá-lo de todas
+ * de uma vez seria uma mudança grande para ganho nenhum — aqui ele é
+ * ignorado, e a notificação o lê direto da URL.
+ */
+export function Aviso({ erro }: { erro?: string; ok?: string }) {
+  if (!erro) return null;
   return (
     <div
       className="esc-card px-4 py-2.5 text-[12.5px] font-medium"
       style={{
-        borderLeft: `3px solid ${sucesso ? 'var(--green)' : 'var(--rose)'}`,
-        background: sucesso ? 'var(--green-bg)' : 'var(--rose-bg)',
-        color: sucesso ? 'var(--green)' : 'var(--rose)',
+        borderLeft: '3px solid var(--rose)',
+        background: 'var(--rose-bg)',
+        color: 'var(--rose)',
       }}
-      role="status"
+      role="alert"
     >
-      {/* `ok=1` é o valor genérico que a maioria das actions manda; qualquer
-          outro texto é uma mensagem específica e vale mais do que o padrão. */}
-      {erro ?? (ok && ok !== '1' ? ok : 'Alteração salva.')}
+      {erro}
     </div>
   );
 }
