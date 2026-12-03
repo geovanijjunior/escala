@@ -221,6 +221,19 @@ export function gerarEscala(input: GerarEscalaInput): GerarEscalaOutput {
       const data = datas[d - 1];
       const dow = diaSemana(ano, mes, d);
 
+      // 0. Fora da janela de participação, a pessoa não existe neste dia.
+      //
+      // Nem folga, nem descanso, nem linha nenhuma: quem entra na escala no
+      // dia 10 não deve aparecer no dia 9 de forma alguma, nem como ausente —
+      // ausência é alguém que deveria estar e não está, e não é o caso.
+      //
+      // Vem ANTES da trava manual de propósito. A janela é a afirmação mais
+      // forte ("esta pessoa não está na escala neste dia"), e uma trava
+      // sobrando de um planejamento anterior materializaria silenciosamente
+      // alguém que ainda não começou — que é exatamente o erro que a janela
+      // existe para impedir.
+      if ((c.inicioEscala && data < c.inicioEscala) || (c.fimEscala && data > c.fimEscala)) continue;
+
       // 1. Trava manual — decisão já tomada, entra antes de qualquer regra.
       const pin = pinPorChave.get(`${c.id}|${data}`);
       if (pin) {

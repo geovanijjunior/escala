@@ -115,6 +115,11 @@ export function gerarCenario(a: Aleatorio): GerarEscalaInput {
     return {
       id: i + 1,
       perfilId: null,
+      // Janela aberta: o recorte por data tem teste determinístico próprio, e
+      // sorteá-lo aqui produziria contraexemplos que só dizem "a pessoa não
+      // estava na escala naquele dia".
+      inicioEscala: null,
+      fimEscala: null,
       nome: `P${i + 1}`,
       matricula: String(i + 1),
       email: '',

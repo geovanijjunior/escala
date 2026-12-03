@@ -251,14 +251,25 @@ export function RevisaoDoPlano({
                       )}
                     </td>
                     <td style={{ color: 'var(--muted)' }}>
+                      {/* Três estados, e eles vinham com dois rótulos.
+                          Esta coluna mostra a regra do PLANO DO MÊS, não a
+                          elegibilidade da ficha — e dizia "Sem home office"
+                          tanto para quem tem a regra em branco quanto para
+                          quem nem tem plano no mês. Quem acabava de marcar
+                          "elegível a home office" no cadastro voltava aqui,
+                          lia "Sem home office" e concluía que a edição não
+                          tinha gravado. Agora cada estado diz o que é, e os
+                          dois do meio dizem o que fazer. */}
                       {!c.elegHome ? (
                         <span style={{ color: 'var(--faint)' }}>Não elegível</span>
                       ) : ho?.modo === 'FIXO' ? (
                         `Fixo · ${ho.diasSemana.map(d => DIAS_ABREV[d]).join(', ')}`
                       ) : ho?.modo === 'COTA' ? (
                         `Cota · ${ho.quantidade}x por semana`
+                      ) : !p ? (
+                        <span style={{ color: 'var(--faint)' }}>Elegível · defina no plano</span>
                       ) : (
-                        <span style={{ color: 'var(--faint)' }}>Sem home office</span>
+                        <span style={{ color: 'var(--faint)' }}>Elegível · sem home office no mês</span>
                       )}
                     </td>
                     <td style={{ color: 'var(--muted)' }}>

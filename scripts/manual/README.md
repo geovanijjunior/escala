@@ -93,6 +93,7 @@ node scripts/manual/remover-cadastro.mjs # apagar equipe e unidade, e o que impe
 node scripts/manual/cargos-e-ficha.mjs   # cargo como cadastro da área; CPF, telefone e nascimento
 node scripts/manual/regime-e-turno.mjs   # regime na pessoa, turno de três valores
 node scripts/manual/convite-em-lote.mjs  # o login de quem entrou por planilha, com senha por pessoa
+node scripts/manual/inclusao-no-meio-do-mes.mjs # entrar e sair de uma escala já publicada
 node scripts/manual/acoes.mjs            # as ações de escrita, cada uma conferida no banco
 ```
 

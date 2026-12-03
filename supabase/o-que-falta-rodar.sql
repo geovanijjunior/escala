@@ -213,7 +213,12 @@ with verificacoes as (
    and exists (select 1 from information_schema.columns
                 where table_schema = 'public' and table_name = 'perfis'
                   and column_name = 'sso_sub')
-   and to_regclass('public.sessoes') is not null)
+   and to_regclass('public.sessoes') is not null),
+
+  ('0033', 'janela de participação: quem entra e quem sai no meio do mês',
+   exists (select 1 from information_schema.columns
+            where table_schema = 'public' and table_name = 'colaboradores'
+              and column_name = 'inicio_escala'))
 
   ) as v(numero, o_que_faz, aplicada)
 )

@@ -24,6 +24,7 @@ interface LinhaColaborador {
   cargo: string; cpf: string | null; nascimento: string | null; telefone: string | null; equipe_id: number; gestor_id: string | null; regime: '12x36' | '5x2';
   turno: 'D' | 'V' | 'N'; ciclo: 'IMPAR' | 'PAR' | null; entrada: string; saida: string;
   unidade_base_id: number; eleg_home: boolean; eleg_externo: boolean; sexta_reduzida: boolean;
+  inicio_escala: string | null; fim_escala: string | null;
   status: 'ativo' | 'afastado' | 'desligado'; motivo_status: string | null;
   admissao: string; desligamento: string | null;
 }
@@ -106,6 +107,7 @@ const paraColaborador = (c: LinhaColaborador): Colaborador => ({
   equipeId: c.equipe_id, gestorId: c.gestor_id, regime: c.regime, turno: c.turno,
   ciclo: c.ciclo, entrada: (c.entrada ?? '08:00').slice(0, 5), saida: (c.saida ?? '17:00').slice(0, 5),
   unidadeBaseId: c.unidade_base_id, elegHome: c.eleg_home, elegExterno: c.eleg_externo,
+  inicioEscala: c.inicio_escala, fimEscala: c.fim_escala,
   sextaReduzida: c.sexta_reduzida, status: c.status, motivoStatus: c.motivo_status ?? '',
   admissao: c.admissao, desligamento: c.desligamento,
 });

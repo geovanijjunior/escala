@@ -149,6 +149,16 @@ export interface Colaborador {
   motivoStatus?: string;
   admissao: string;
   desligamento: string | null;
+  /**
+   * A janela em que a pessoa participa da escala. ISO `aaaa-mm-dd`, ou `null`
+   * nas duas pontas para "o mês inteiro", que é o caso da esmagadora maioria.
+   *
+   * Não é `admissao`, e a distinção é a razão de existirem: quem é admitido
+   * numa quarta costuma passar os primeiros dias em integração e só entrar na
+   * escala na semana seguinte. Admissão é ficha; isto é operação.
+   */
+  inicioEscala: string | null;
+  fimEscala: string | null;
 }
 
 export interface Ausencia {

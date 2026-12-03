@@ -30,5 +30,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  // `backend` e `frontend` ficam de fora: são projetos separados, cada um
+  // com o próprio tsconfig, dependências e versão de alvo. Sem isto, o
+  // `tsc` da raiz tenta compilá-los com as regras do Next e falha com
+  // dezenas de erros que não existem — e, pior, só quando as dependências
+  // deles não estão instaladas, o que faz o defeito aparecer num ambiente
+  // limpo e sumir na máquina de quem o procura.
+  "exclude": ["node_modules", "backend", "frontend"]
 }

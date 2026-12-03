@@ -20,6 +20,7 @@ import { FiltrosAuto } from '@/components/FiltrosAuto';
 import { GradeDoMes } from '@/components/GradeDoMes';
 import { DetalheDoDia } from '@/components/DetalheDoDia';
 import { AjusteDoColaborador } from '@/components/AjusteDoColaborador';
+import { IncluirNaEscala, type PessoaDaInclusao } from '@/components/IncluirNaEscala';
 
 export default async function CalendarioPage({ searchParams }: { searchParams: Promise<Busca> }) {
   const busca = await searchParams;
@@ -91,6 +92,37 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
 
   const alocacoes = geracao ? await listarAlocacoes(geracao.id) : ausenciasComoAlocacoes;
   const vista = texto(busca, 'vista') || 'mes';
+
+  /**
+   * Quem pode entrar ou sair da escala deste mês.
+   *
+   * Conta os dias que cada pessoa já tem na geração vigente: zero significa
+   * que ela está FORA, que é o caso de quem foi admitido depois da geração. A
+   * contagem é feita aqui, sobre as alocações que a página já carregou, e não
+   * numa consulta nova — seria a mesma leitura duas vezes.
+   *
+   * `temPlano` entra porque, sem plano do mês, o motor não tem regra de
+   * distribuição para aplicar e a inclusão não alocaria nada. Dizer isso na
+   * lista evita o clique que volta com "nenhum dia alocado".
+   */
+  const diasPorColab = new Map<number, number>();
+  for (const a of alocacoes) diasPorColab.set(a.colaboradorId, (diasPorColab.get(a.colaboradorId) ?? 0) + 1);
+  const comPlano = new Set(ctx.planos.map(p => p.colaboradorId));
+  const equipesForaDaEscala = new Set(ctx.equipes.filter(e => !e.naEscala).map(e => e.id));
+
+  const pessoasDaInclusao: PessoaDaInclusao[] = ctx.colaboradores
+    .filter(c => c.status === 'ativo' && !equipesForaDaEscala.has(c.equipeId))
+    .map(c => ({
+      id: c.id,
+      nome: c.nome,
+      matricula: c.matricula,
+      equipe: ctx.equipes.find(e => e.id === c.equipeId)?.nome ?? '—',
+      dias: diasPorColab.get(c.id) ?? 0,
+      inicioEscala: c.inicioEscala,
+      fimEscala: c.fimEscala,
+      temPlano: comPlano.has(c.id),
+    }))
+    .sort((a, b) => (a.dias === 0 ? 0 : 1) - (b.dias === 0 ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
 
   // Sem dia na URL, abre no de hoje — quando hoje cai no mês exibido. Chegar
   // no calendário e ter de clicar na data atual para ver quem está trabalhando
@@ -424,6 +456,26 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
           </div>
         )}
       </Bloco>
+
+      {/* Entrada e saída de pessoas numa escala já publicada.
+          Fica no calendário, e não em Gerar, porque é aqui que se olha o mês
+          que está valendo — e é olhando para ele que se descobre que falta
+          alguém. Só o Planejamento, e só enquanto o mês aceita alteração. */}
+      {geracao && planeja && podeEditarEscala(sessao.papel, geracao.status) && (
+        <Bloco
+          id="incluir-na-escala"
+          titulo="Quem entra e quem sai no meio do mês"
+          desc="Inclui um colaborador numa escala já publicada, a partir de uma data, aplicando as regras dele. Os dias de quem já está escalado não mudam."
+        >
+          <IncluirNaEscala
+            competencia={competencia}
+            primeiroDia={competencia}
+            ultimoDia={iso(ctx.ano, ctx.mes, diasNoMes(ctx.ano, ctx.mes))}
+            volta="/calendario"
+            pessoas={pessoasDaInclusao}
+          />
+        </Bloco>
+      )}
 
       {/* Célula da grade clicada: o ajuste daquela pessoa naquele dia. A grade
           do calendário edita igual à da revisão da escala — era a mesma

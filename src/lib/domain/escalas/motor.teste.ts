@@ -17,6 +17,9 @@ const mkColab = (id: number, over: Partial<Colaborador> = {}): Colaborador => ({
   id, perfilId: null, nome: `P${id}`, matricula: String(id), email: '', cargo: 'Analista Jr',
   // Ficha da pessoa: o motor não lê nenhum dos três, mas o tipo os exige.
   cpf: '', nascimento: null, telefone: '',
+  // Janela de participação aberta nas duas pontas: é o caso da quase
+  // totalidade das pessoas, e o recorte tem teste próprio.
+  inicioEscala: null, fimEscala: null,
   equipeId: 1, gestorId: null, regime: '5x2', turno: 'D', ciclo: null, entrada: '08:00', saida: '17:00',
   unidadeBaseId: 1, elegHome: true, elegExterno: false, sextaReduzida: true, status: 'ativo',
   admissao: '2024-01-01', desligamento: null, ...over,
@@ -555,6 +558,80 @@ const base = {
 
   // A aderência é dos escalados; quem não entra não aparece como desviado.
   ok(r.aderencia.every(a => a.colaboradorId <= 2), 'aderência ignora equipe fora da escala');
+}
+
+// ── Janela de participação: quem entra no meio do mês
+//
+// O caso que motivou a feature: alguém admitido no dia 10 não pode aparecer
+// escalado no dia 9 — nem trabalhando, nem de folga, nem como ausente. Ausente
+// é quem deveria estar e não está, e não é o caso de quem ainda não começou.
+{
+  const colaboradores = [
+    mkColab(1),
+    mkColab(2, { inicioEscala: '2026-08-10' }),
+  ];
+  const planos = colaboradores.map(c => mkPlano(c.id));
+  const r = gerarEscala({ ...base, colaboradores, planos });
+
+  const dela = r.alocacoes.filter(a => a.colaboradorId === 2);
+  const antes = dela.filter(a => a.data < '2026-08-10');
+  ok(antes.length === 0, 'quem entra no dia 10 não tem linha nenhuma antes disso', String(antes.length));
+  ok(dela.length > 0, 'e tem dias a partir do dia 10', String(dela.length));
+  ok(dela.every(a => a.data >= '2026-08-10'), 'nenhum dia escapa para trás');
+
+  // Quem não tem janela continua com o mês inteiro — a mudança não pode
+  // encolher a escala de quem já estava.
+  const colega = r.alocacoes.filter(a => a.colaboradorId === 1);
+  ok(colega.some(a => a.data === '2026-08-03'), 'quem não tem janela segue no mês inteiro');
+}
+
+// ── Janela fechada: quem sai no meio do mês preserva o que trabalhou
+{
+  const colaboradores = [mkColab(1), mkColab(2, { fimEscala: '2026-08-14' })];
+  const planos = colaboradores.map(c => mkPlano(c.id));
+  const r = gerarEscala({ ...base, colaboradores, planos });
+
+  const dela = r.alocacoes.filter(a => a.colaboradorId === 2);
+  ok(dela.length > 0, 'quem sai no dia 14 mantém os dias anteriores', String(dela.length));
+  ok(dela.every(a => a.data <= '2026-08-14'), 'e não tem nenhum dia depois');
+  ok(dela.some(a => a.data === '2026-08-03'), 'inclusive os do começo do mês');
+}
+
+// ── A janela vence a trava manual
+//
+// Uma trava sobrando de um planejamento anterior não pode materializar alguém
+// que ainda não começou: é justamente o erro que a janela existe para impedir,
+// e ele não daria mensagem nenhuma — a pessoa simplesmente apareceria.
+{
+  const colaboradores = [mkColab(1, { inicioEscala: '2026-08-10' })];
+  const planos = [mkPlano(1)];
+  const r = gerarEscala({
+    ...base,
+    colaboradores,
+    planos,
+    pins: [{ colaboradorId: 1, data: '2026-08-03', modalidade: 'UNIDADE', unidadeId: 1 }],
+  });
+
+  const noDiaTravado = r.alocacoes.find(a => a.colaboradorId === 1 && a.data === '2026-08-03');
+  ok(noDiaTravado === undefined, 'trava antes do início não coloca ninguém na escala', noDiaTravado?.modalidade);
+}
+
+// ── Janela que não corta nada é igual a não ter janela
+//
+// Protege contra o recorte alterar o resultado de quem não deveria sentir
+// nada: uma janela que cobre o mês inteiro tem de produzir a MESMA escala.
+{
+  const planos = [mkPlano(1), mkPlano(2)];
+  const sem = gerarEscala({ ...base, colaboradores: [mkColab(1), mkColab(2)], planos });
+  const com = gerarEscala({
+    ...base,
+    colaboradores: [mkColab(1), mkColab(2, { inicioEscala: '2026-08-01', fimEscala: '2026-08-31' })],
+    planos,
+  });
+
+  const chave = (r: typeof sem) => r.alocacoes
+    .map(a => `${a.colaboradorId}|${a.data}|${a.modalidade}|${a.unidadeId ?? ''}`).sort().join('\n');
+  ok(chave(sem) === chave(com), 'janela do mês inteiro não muda nada');
 }
 
 console.log(falhas === 0 ? '\nTODOS OS TESTES PASSARAM' : `\n${falhas} FALHA(S)`);

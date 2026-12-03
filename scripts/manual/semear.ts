@@ -269,6 +269,7 @@ async function main() {
     id: c.id, perfilId: c.perfil_id, nome: c.nome, matricula: c.matricula, email: c.email,
     cargo: c.cargo, cpf: c.cpf ?? '', nascimento: c.nascimento ?? null, telefone: c.telefone ?? '',
     equipeId: c.equipe_id, gestorId: c.gestor_id, regime: c.regime, turno: c.turno,
+    inicioEscala: c.inicio_escala ?? null, fimEscala: c.fim_escala ?? null,
     ciclo: c.ciclo, entrada: c.entrada, saida: c.saida, unidadeBaseId: c.unidade_base_id,
     elegHome: c.eleg_home, elegExterno: c.eleg_externo, sextaReduzida: c.sexta_reduzida,
     status: c.status, admissao: c.admissao, desligamento: c.desligamento,

@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // `backend` e `frontend` são projetos separados, com tooling próprio — o
+    // frontend usa oxlint, o backend não tem regras de React. Lintá-los com a
+    // configuração do Next produz erros das regras erradas, e o ruído faz o
+    // `npm run lint` da raiz deixar de ser um sinal.
+    "backend/**",
+    "frontend/**",
   ]),
 ]);
 
